@@ -1,8 +1,8 @@
 {
   "name": "com.actioncode.scene-management",
   "displayName": "ActionCode-Scene Management",
-  "version": "7.2.0",
-  "unity": "6000.5",
+  "version": "7.3.0",
+  "unity": "6000.6",
   "description": "This package loads new Scenes using Screen Faders and Loading Scenes.",
   "keywords": [
     "Loading",
@@ -22,8 +22,8 @@
     "email": "hyagogow@gmail.com"
   },
   "dependencies": {
-    "com.actioncode.awaitable-system": "1.4.0",
-    "com.actioncode.attributes": "3.6.0",
+    "com.actioncode.awaitable-system": "1.5.0",
+    "com.actioncode.attributes": "3.6.1",
     "com.actioncode.screen-fade-system": "1.1.0"
   }
 }

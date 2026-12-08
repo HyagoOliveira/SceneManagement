@@ -1,7 +1,9 @@
-using UnityEngine;
+using System;
+using System.IO;
 using UnityEditor;
-using UnityEditor.Toolbars;
 using UnityEditor.SceneManagement;
+using UnityEditor.Toolbars;
+using UnityEngine;
 
 namespace ActionCode.SceneManagement.Editor
 {
@@ -22,23 +24,43 @@ namespace ActionCode.SceneManagement.Editor
         private static void ShowSceneDropdown(Rect rect)
         {
             var menu = new GenericMenu();
-            var guids = AssetDatabase.FindAssets("t:SceneAsset");
-            var currentSceneName = EditorSceneManager.GetActiveScene().name;
+            var buildScenes = EditorBuildSettings.scenes;
+            var currentScenePath = EditorSceneManager.GetActiveScene().path;
+            var hasItems = false;
 
-            foreach (var guid in guids)
+            foreach (var buildScene in buildScenes)
             {
-                var path = AssetDatabase.GUIDToAssetPath(guid);
-                if (!IsBuildScene(path)) continue;
+                if (!buildScene.enabled) continue;
 
-                var scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(path);
-                var item = new GUIContent(scene.name);
-                var isCurrentScene = currentSceneName == scene.name;
+                var path = buildScene.path;
+                if (!IsAssetScene(path)) continue;
+
+                var item = new GUIContent(GetMenuPath(path));
+                var isCurrentScene = string.Equals(
+                    currentScenePath,
+                    path,
+                    StringComparison.Ordinal
+                );
 
                 menu.AddItem(item, on: isCurrentScene, () => OpenScene(path));
+                hasItems = true;
             }
+
+            if (!hasItems) menu.AddDisabledItem(new GUIContent("No Asset scenes in Build Settings"));
 
             menu.ShowAsContext();
         }
+
+        private static string GetMenuPath(string path)
+        {
+            var normalizedPath = path.Replace('\\', '/');
+            var parent = Path.GetFileName(Path.GetDirectoryName(normalizedPath));
+            var sceneName = Path.GetFileNameWithoutExtension(normalizedPath);
+            return string.IsNullOrEmpty(parent) ? sceneName : $"{parent}/{sceneName}";
+        }
+
+        private static bool IsAssetScene(string path) =>
+            path.StartsWith("Assets/", StringComparison.Ordinal);
 
         private static void OpenScene(string path)
         {
@@ -50,12 +72,6 @@ namespace ActionCode.SceneManagement.Editor
 
             var openScene = EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo();
             if (openScene) EditorSceneManager.OpenScene(path);
-        }
-
-        private static bool IsBuildScene(string path)
-        {
-            var index = UnityEngine.SceneManagement.SceneUtility.GetBuildIndexByScenePath(path);
-            return index >= 0;
         }
     }
 }
